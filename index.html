@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xarajat Kuzatuvchisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #0b2b26;
+    --bg-2: #0f3b3a;
+    --bg-3: #134a47;
+    --accent: #f5c451;
+    --accent-2: #ffd97a;
+    --text: #f4f1e8;
+    --text-dim: #b8c9b8;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --danger: #ff6b6b;
+    --success: #7dd87d;
+  }
+
+  [data-theme="light"] {
+    --bg-1: #e8f0e6;
+    --bg-2: #d4e4d0;
+    --bg-3: #c0d8ba;
+    --accent: #c9941a;
+    --accent-2: #e0a820;
+    --text: #1a2e2a;
+    --text-dim: #4a6058;
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(0, 0, 0, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: 'Manrope', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.6s ease, color 0.4s ease;
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    position: relative;
+    padding: 30px 20px 60px;
+  }
+
+  /* Aurora gradient */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .aurora::before, .aurora::after {
+    content: '';
+    position: absolute;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: float 18s ease-in-out infinite;
+  }
+  .aurora::before {
+    background: radial-gradient(circle, #f5c451 0%, transparent 60%);
+    top: -20%;
+    left: -10%;
+  }
+  .aurora::after {
+    background: radial-gradient(circle, #4ecdc4 0%, transparent 60%);
+    bottom: -20%;
+    right: -10%;
+    animation-delay: -9s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -30px) scale(1.1); }
+  }
+
+  /* Grain texture */
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    box-shadow: 0 8px 24px rgba(245, 196, 81, 0.3);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .logo-text span {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .theme-toggle {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    transition: all 0.3s;
+    color: var(--text);
+  }
+  .theme-toggle:hover {
+    transform: translateY(-2px) rotate(15deg);
+    background: var(--accent);
+    color: #1a2e2a;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .hero h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-value.big { font-size: 34px; }
+
+  /* Form */
+  .form-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .form-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap label {
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: none;
+    transition: all 0.2s;
+    background: transparent;
+    padding: 0 4px;
+  }
+  .input-wrap input, .input-wrap select {
+    width: 100%;
+    padding: 22px 16px 10px;
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.25s;
+  }
+  [data-theme="light"] .input-wrap input,
+  [data-theme="light"] .input-wrap select {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .input-wrap input:focus, .input-wrap select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.2);
+  }
+  .input-wrap input::placeholder { color: transparent; }
+
+  .btn-add {
+    padding: 0 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a2e2a;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(245, 196, 81, 0.4);
+  }
+  .btn-add:active { transform: translateY(0); }
+
+  /* Items list */
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .list-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-clear {
+    padding: 8px 16px;
+    background: rgba(255, 107, 107, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    border-radius: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .btn-clear:hover {
+    background: var(--danger);
+    color: white;
+  }
+
+  .items {
+    display: grid;
+    gap: 12px;
+  }
+  .item {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    animation: slideIn 0.4s ease;
+    transition: all 0.25s;
+  }
+  .item:hover {
+    transform: translateX(4px);
+    border-color: var(--accent);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .item-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .item-info {
+    min-width: 0;
+  }
+  .item-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-cat {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .item-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .btn-del {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.2);
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.25s;
+    display: grid;
+    place-items: center;
+  }
+  .btn-del:hover {
+    background: var(--danger);
+    color: white;
+    transform: rotate(90deg);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .empty-icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-weight: 600;
+    z-index: 100;
+    opacity: 0;
+    transition: all 0.4s;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .toast.success { border-color: var(--success); color: var(--success); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="grain"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">💰</div>
+        <div class="logo-text">Xarajat<span>Tracker</span></div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Mavzuni o'zgartirish">🌙</button>
+    </header>
+
+    <div class="hero">
+      <h1>Pulingizni <span style="background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">aqlli</span> boshqaring</h1>
+      <p>Har bir xarajatingizni kuzatib boring va tejang 💎</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">📊 Jami xarajat</div>
+        <div class="stat-value big" id="statTotal">0 so'm</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🛍️ Mahsulotlar soni</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">⭐ Eng qimmat</div>
+        <div class="stat-value" id="statMax">—</div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+      <div class="form-title">✨ Yangi xarajat qo'shish</div>
+      <form class="form-grid" id="form">
+        <div class="input-wrap">
+          <label>Nomi</label>
+          <input type="text" id="name" placeholder="Masalan: Non" required autocomplete="off">
+        </div>
+        <div class="input-wrap">
+          <label>Narxi (so'm)</label>
+          <input type="number" id="price" placeholder="10000" min="0" required>
+        </div>
+        <div class="input-wrap">
+          <label>Kategoriya</label>
+          <select id="category">
+            <option value="🍞 Ovqat">🍞 Ovqat</option>
+            <option value="🚌 Transport">🚌 Transport</option>
+            <option value="📚 Ta'lim">📚 Ta'lim</option>
+            <option value="👕 Kiyim">👕 Kiyim</option>
+            <option value="🎮 O'yin-kulgi">🎮 O'yin-kulgi</option>
+            <option value="📱 Texnika">📱 Texnika</option>
+            <option value="💊 Sog'liq">💊 Sog'liq</option>
+            <option value="🎁 Boshqa">🎁 Boshqa</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-add">+ Qo'shish</button>
+      </form>
+    </div>
+
+    <!-- List -->
+    <div class="list-header">
+      <div class="list-title">📝 Mening xarajatlarim</div>
+      <button class="btn-clear" id="btnClear">🗑️ Tozalash</button>
+    </div>
+    <div class="items" id="items"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const form = document.getElementById('form');
+  const itemsEl = document.getElementById('items');
+  const statTotal = document.getElementById('statTotal');
+  const statCount = document.getElementById('statCount');
+  const statMax = document.getElementById('statMax');
+  const btnClear = document.getElementById('btnClear');
+  const themeToggle = document.getElementById('themeToggle');
+  const toast = document.getElementById('toast');
+
+  let items = JSON.parse(localStorage.getItem('expenses') || '[]');
+
+  // Theme
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    themeToggle.textContent = '☀️';
+  }
+  themeToggle.addEventListener('click', () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggle.textContent = '🌙';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeToggle.textContent = '☀️';
+      localStorage.setItem('theme', 'light');
+    }
+  });
+
+  function formatPrice(n) {
+    return n.toLocaleString('uz-UZ') + " so'm";
+  }
+
+  function showToast(msg, type = 'success') {
+    toast.textContent = msg;
+    toast.className = 'toast show ' + type;
+    setTimeout(() => toast.className = 'toast', 2500);
+  }
+
+  function render() {
+    localStorage.setItem('expenses', JSON.stringify(items));
+
+    // Stats
+    const total = items.reduce((s, i) => s + i.price, 0);
+    statTotal.textContent = formatPrice(total);
+    statCount.textContent = items.length;
+    if (items.length > 0) {
+      const max = items.reduce((a, b) => a.price > b.price ? a : b);
+      statMax.textContent = formatPrice(max.price);
+    } else {
+      statMax.textContent = '—';
+    }
+
+    // List
+    if (items.length === 0) {
+      itemsEl.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">📭</div>
+          <div>Hozircha xarajatlar yo'q. Birinchi xarajatingizni qo'shing!</div>
+        </div>`;
+      return;
+    }
+
+    itemsEl.innerHTML = items.map((it, idx) => `
+      <div class="item">
+        <div class="item-icon">${it.category.split(' ')[0]}</div>
+        <div class="item-info">
+          <div class="item-name">${escapeHtml(it.name)}</div>
+          <div class="item-cat">${escapeHtml(it.category)}</div>
+        </div>
+        <div class="item-price">${formatPrice(it.price)}</div>
+        <button class="btn-del" data-idx="${idx}" title="O'chirish">✕</button>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.btn-del').forEach(b => {
+      b.addEventListener('click', () => {
+        const idx = +b.dataset.idx;
+        items.splice(idx, 1);
+        render();
+        showToast("O'chirildi", 'error');
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const price = +document.getElementById('price').value;
+    const category = document.getElementById('category').value;
+    if (!name || price <= 0) {
+      showToast("Ma'lumotlarni to'g'ri kiriting!", 'error');
+      return;
+    }
+    items.unshift({ name, price, category, date: Date.now() });
+    form.reset();
+    render();
+    showToast("✅ Qo'shildi!");
+  });
+
+  btnClear.addEventListener('click', () => {
+    if (items.length === 0) return;
+    if (confirm("Hamma xarajatlarni o'chirishni xohlaysizmi?")) {
+      items = [];
+      render();
+      showToast("Tozalandi", 'error');
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
